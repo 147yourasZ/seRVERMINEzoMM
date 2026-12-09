@@ -19,6 +19,6 @@ Repositorio con la configuración, scripts de `KubeJS` e instalador automático 
 ## Qué incluye este repositorio
 
 - `Biohazard_Cliente/Instalar_Biohazard.bat` — Instalador automático para Windows.
-- `Biohazard_Cliente/kubejs/server_scripts/starter_kit.js` — Kit inicial (P320 + 5 cargadores `.45 ACP` + 3 panes + pico de madera + hacha de piedra).
+- `Biohazard_Cliente/kubejs/server_scripts/starter_kit.js` — Kit inicial (P320 + 5 cargadores `.45 ACP` + 1 mochila *Backpacked* + 3 panes + pico de madera + hacha de piedra).
 - `Biohazard_Cliente/kubejs/server_scripts/ammo_loot.js` — Munición *TaCZ* en cofres (`38%` normal / `60%` en zonas profundas y búnkeres).
 - `Biohazard_Cliente/config/` — Configuraciones de mods (`norest`, `bloodbath`, `incontrol`, `hordes`, `lootr`, etc.).

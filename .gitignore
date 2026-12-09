@@ -1,0 +1,13 @@
+# Privado / Credenciales del VPS
+documentacion_vps_vmi3824922.md
+servidor_minecraft_biohazard.md
+
+# Binarios pesados (se descargan desde http://209.145.55.183/Biohazard_Cliente.zip)
+Biohazard_Cliente/mods/
+Biohazard_Cliente/tacz/
+Biohazard_Cliente/resourcepacks/
+Biohazard_Cliente/shaderpacks/
+Biohazard_Cliente/config/fancymenu/assets/
+*.jar
+*.zip
+*.fma

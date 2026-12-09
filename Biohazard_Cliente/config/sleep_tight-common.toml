@@ -15,7 +15,7 @@
 	#Makes night bag less unique by allowing you to place them normally on the ground
 	boring_night_bags = false
 	#Immediately attempt sleeping after laying down on a bed
-	sleep_immediately = false
+	sleep_immediately = true
 	#Makes players respawn by laying on their bed
 	respawn_laying = false
 

@@ -16,6 +16,6 @@ Puedes descargar el paquete completo de cualquiera de estas dos formas:
 4. Entra a **Multijugador** y conéctate a: **`209.145.55.183`** (puerto `25565`).
 
 ## Contenido principal añadido al pack base
-- **Kit de inicio (`starter_kit.js`):** Pistola **P320** + **5 cargadores** (`.45 ACP`) + **1 mochila** (*Backpacked*) + **3 panes** + pico de madera + hacha de piedra.
+- **Kit de inicio (`starter_kit.js`):** Pistola **P320** + **14 cargadores** (`168` balas `.45 ACP`) + **1 mochila** (*Backpacked*) + **3 panes** + pico de madera + espada de piedra.
 - **Balas en cofres (`ammo_loot.js`):** `38%` en cofres normales / `60%` en búnkeres y zonas profundas (con *Lootr* por jugador).
 - **Mods adicionales:** *The Knocker*, *True Darkness*, *BloodBath: World Calamity*, *When Dungeons Arise*, *Explorify*, *Mowzie's Mobs*, *L_Ender's Cataclysm*, *Deeper and Darker* y *Blue Skies*.

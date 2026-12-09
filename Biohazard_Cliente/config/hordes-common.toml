@@ -48,7 +48,7 @@
 	#Set to false to completely disable mob infection and anything related to it.
 	enableMobInfection = false
 	#Can villagers be infected.
-	infectVillagers = true
+	infectVillagers = false
 	#Chance for a villager to get infected, a value of 1 or higher makes it guaranteed
 	villagerInfectChance = 0.85
 	#Can players be infected.
@@ -64,7 +64,7 @@
 	#Do players who die to infection spawn a zombie?
 	infectionSpawnsZombiePlayers = false
 	#Do entities on the infectionEntities list automatically target entities on the infectionConversionList
-	infectionEntitiesAggroConversions = true
+	infectionEntitiesAggroConversions = false
 	#What factor should the infection potion effect timer be multiplied by for each cured infection? (Resets on death, set to 1 to disable scaling)
 	effectStageTickReduction = 0.95
 

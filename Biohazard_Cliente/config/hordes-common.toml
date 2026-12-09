@@ -46,23 +46,23 @@
 
 [Infection]
 	#Set to false to completely disable mob infection and anything related to it.
-	enableMobInfection = true
+	enableMobInfection = false
 	#Can villagers be infected.
 	infectVillagers = true
 	#Chance for a villager to get infected, a value of 1 or higher makes it guaranteed
 	villagerInfectChance = 0.85
 	#Can players be infected.
-	infectPlayers = true
+	infectPlayers = false
 	#Whether later levels of infected should slightly slow movement speed? 
 	infectSlowness = true
 	#Whether later levels of infected should deplete hunger quicker? 
 	infectHunger = true
 	#Chance for a player to get infected, a value of 1 or higher makes it guaranteed
-	playerInfectChance = 0.66
+	playerInfectChance = 0.0
 	#How long do each of the 4 effect phases last for before the next phase is activated?
 	ticksForEffectStage = 6000
 	#Do players who die to infection spawn a zombie?
-	infectionSpawnsZombiePlayers = true
+	infectionSpawnsZombiePlayers = false
 	#Do entities on the infectionEntities list automatically target entities on the infectionConversionList
 	infectionEntitiesAggroConversions = true
 	#What factor should the infection potion effect timer be multiplied by for each cured infection? (Resets on death, set to 1 to disable scaling)

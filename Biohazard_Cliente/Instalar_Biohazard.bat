@@ -1,6 +1,5 @@
 @echo off
-setlocal EnableExtensions EnableDelayedExpansion
-chcp 65001 >nul
+setlocal EnableExtensions
 title Instalador Automatico - Biohazard Public Beta 0.4.6.1
 
 color 0A
@@ -13,30 +12,22 @@ echo.
 set "SRC_DIR=%~dp0"
 if "%SRC_DIR:~-1%"=="\" set "SRC_DIR=%SRC_DIR:~0,-1%"
 
-:: ---------------------------------------------------------------------------
-:: 1. Verificar que la carpeta contenga los archivos del modpack
-:: ---------------------------------------------------------------------------
 if not exist "%SRC_DIR%\mods" (
     color 0C
     echo [ERROR] No se encontro la carpeta "mods" junto a este archivo .bat.
     echo Asegurate de haber extraido TODO el archivo .zip antes de ejecutarlo.
     echo.
-    pause
+    if not defined BIOHAZARD_NO_PAUSE pause
     exit /b 1
 )
 
-:: ---------------------------------------------------------------------------
-:: 2. Elegir ruta de .minecraft
-:: ---------------------------------------------------------------------------
 set "MC_DIR=%APPDATA%\.minecraft"
 echo Ruta de Minecraft detectada por defecto:
 echo   "%MC_DIR%"
 echo.
 set /p "CUSTOM_DIR=Presiona ENTER para usar esa ruta, o pega otra carpeta de instancia: "
-if not "%CUSTOM_DIR%"=="" (
-    set "CUSTOM_DIR=%CUSTOM_DIR:"=%"
-    set "MC_DIR=%CUSTOM_DIR%"
-)
+if not "%CUSTOM_DIR%"=="" set "MC_DIR=%CUSTOM_DIR:"=%"
+if "%MC_DIR:~-1%"=="\" set "MC_DIR=%MC_DIR:~0,-1%"
 
 if not exist "%MC_DIR%" (
     echo.
@@ -44,134 +35,107 @@ if not exist "%MC_DIR%" (
     mkdir "%MC_DIR%"
 )
 
-:: ---------------------------------------------------------------------------
-:: 3. Verificar o crear launcher_profiles.json (necesario para Forge installer)
-:: ---------------------------------------------------------------------------
 if not exist "%MC_DIR%\launcher_profiles.json" (
     echo [INFO] Creando launcher_profiles.json inicial...
-    >"%MC_DIR%\launcher_profiles.json" echo {"profiles":{}}
+    powershell -NoProfile -Command "[System.IO.File]::WriteAllText('%MC_DIR%\launcher_profiles.json', '{\"profiles\":{}}', (New-Object System.Text.UTF8Encoding $false))"
 )
 
-:: ---------------------------------------------------------------------------
-:: 4. Verificar si Forge 1.20.1-47.4.0 ya esta instalado
-:: ---------------------------------------------------------------------------
 set "FORGE_JSON=%MC_DIR%\versions\1.20.1-forge-47.4.0\1.20.1-forge-47.4.0.json"
-if exist "%FORGE_JSON%" (
-    echo [OK] Forge 1.20.1-47.4.0 ya esta instalado en tu .minecraft.
-    goto :COPY_MODPACK
-)
+if exist "%FORGE_JSON%" goto :FORGE_OK
 
 echo.
 echo [INFO] Forge 1.20.1-47.4.0 no esta instalado. Se instalara automaticamente...
-
-:: Buscar Java 17 en runtimes de Minecraft, Program Files o PATH
-set "JAVA_EXE="
-
-if exist "%MC_DIR%\runtime\java-runtime-gamma\windows\java-runtime-gamma\bin\java.exe" (
-    set "JAVA_EXE=%MC_DIR%\runtime\java-runtime-gamma\windows\java-runtime-gamma\bin\java.exe"
-)
-
-if not defined JAVA_EXE (
-    for /d %%D in ("C:\Program Files\Java\jdk-17*" "C:\Program Files\Java\jre-17*" "C:\Program Files\Eclipse Adoptium\jdk-17*" "C:\Program Files\Eclipse Adoptium\jre-17*" "C:\Program Files\Microsoft\jdk-17*") do (
-        if exist "%%~D\bin\java.exe" set "JAVA_EXE=%%~D\bin\java.exe"
-    )
-)
-
-if not defined JAVA_EXE (
-    for /f "delims=" %%J in ('where java 2^>nul') do (
-        if not defined JAVA_EXE (
-            "%%J" -version 2>&1 | findstr /r "\"17\. \"21\." >nul && set "JAVA_EXE=%%J"
-        )
-    )
-)
-
-if not defined JAVA_EXE (
-    echo [INFO] No se detecto Java 17. Descargando Java 17 portable de Adoptium...
-    set "JAVA_TMP=%TEMP%\biohazard_java17"
-    if not exist "!JAVA_TMP!" mkdir "!JAVA_TMP!"
-    curl.exe -L -o "!JAVA_TMP!\jre17.zip" "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jre/hotspot/normal/eclipse?project=jdk"
-    if errorlevel 1 (
-        color 0C
-        echo [ERROR] No se pudo descargar Java 17. Revisa tu conexion a internet.
-        pause
-        exit /b 1
-    )
-    echo [INFO] Extrayendo Java 17...
-    powershell -NoProfile -Command "Expand-Archive -Path '!JAVA_TMP!\jre17.zip' -DestinationPath '!JAVA_TMP!' -Force"
-    for /d %%D in ("!JAVA_TMP!\jdk-17*") do (
-        if exist "%%~D\bin\java.exe" set "JAVA_EXE=%%~D\bin\java.exe"
-    )
-)
-
-if not defined JAVA_EXE (
-    color 0C
-    echo [ERROR] No se pudo preparar Java 17 para instalar Forge.
-    echo Instala Java 17 manualmente desde https://adoptium.net/ y vuelve a ejecutar este archivo.
-    pause
-    exit /b 1
-)
-
-echo [OK] Usando Java: "%JAVA_EXE%"
-
-:: Descargar e instalar Forge 1.20.1-47.4.0
-set "FORGE_INST=%TEMP%\forge-1.20.1-47.4.0-installer.jar"
-echo [INFO] Descargando instalador oficial de Forge 1.20.1-47.4.0...
-curl.exe -sSL -o "%FORGE_INST%" "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-installer.jar"
-if errorlevel 1 (
-    color 0C
-    echo [ERROR] No se pudo descargar Forge 1.20.1-47.4.0. Revisa tu internet.
-    pause
-    exit /b 1
-)
-
-echo [INFO] Instalando Forge 1.20.1-47.4.0 en "%MC_DIR%" (espera ~30-60 seg)...
-"%JAVA_EXE%" -jar "%FORGE_INST%" --installClient "%MC_DIR%"
-del /q "%FORGE_INST%" >nul 2>&1
+set "BIO_MC=%MC_DIR%"
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$ErrorActionPreference = 'Stop';" ^
+  "$mc = $env:BIO_MC;" ^
+  "$java = $null;" ^
+  "$candidates = @(" ^
+  "  (Join-Path $mc 'runtime\java-runtime-gamma\windows\java-runtime-gamma\bin\java.exe')" ^
+  ");" ^
+  "foreach ($root in @('C:\Program Files\Java','C:\Program Files\Eclipse Adoptium','C:\Program Files\Microsoft')) {" ^
+  "  if (Test-Path $root) { Get-ChildItem $root -Directory -Filter '*17*' -ErrorAction SilentlyContinue | ForEach-Object { $candidates += (Join-Path $_.FullName 'bin\java.exe') } }" ^
+  "}" ^
+  "foreach ($c in $candidates) { if (Test-Path -LiteralPath $c) { $java = $c; break } }" ^
+  "if (-not $java) {" ^
+  "  $w = (Get-Command java -ErrorAction SilentlyContinue);" ^
+  "  if ($w) { $v = (& $w.Source -version 2>&1 | Out-String); if ($v -match '\"(17|21)\.') { $java = $w.Source } }" ^
+  "}" ^
+  "if (-not $java) {" ^
+  "  Write-Host '[INFO] No se detecto Java 17. Descargando Java 17 portable de Adoptium...';" ^
+  "  $jtmp = Join-Path $env:TEMP 'biohazard_java17';" ^
+  "  New-Item -ItemType Directory -Force -Path $jtmp | Out-Null;" ^
+  "  $jzip = Join-Path $jtmp 'jre17.zip';" ^
+  "  curl.exe -sSL -o $jzip 'https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jre/hotspot/normal/eclipse?project=jdk';" ^
+  "  Expand-Archive -Path $jzip -DestinationPath $jtmp -Force;" ^
+  "  $found = Get-ChildItem $jtmp -Recurse -Filter 'java.exe' | Select-Object -First 1;" ^
+  "  if ($found) { $java = $found.FullName }" ^
+  "}" ^
+  "if (-not $java) { throw 'No se pudo preparar Java 17.' };" ^
+  "Write-Host ('[OK] Usando Java: ' + $java);" ^
+  "$finst = Join-Path $env:TEMP 'forge-1.20.1-47.4.0-installer.jar';" ^
+  "Write-Host '[INFO] Descargando instalador oficial de Forge 1.20.1-47.4.0...';" ^
+  "curl.exe -sSL -o $finst 'https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-installer.jar';" ^
+  "Write-Host ('[INFO] Instalando Forge 1.20.1-47.4.0 en ' + $mc + ' (espera ~30-60 seg)...');" ^
+  "& $java -jar $finst --installClient $mc;" ^
+  "Remove-Item $finst -Force -ErrorAction SilentlyContinue"
 
 if not exist "%FORGE_JSON%" (
     color 0C
     echo [ERROR] La instalacion de Forge no genero "%FORGE_JSON%".
-    pause
+    if not defined BIOHAZARD_NO_PAUSE pause
     exit /b 1
 )
-echo [OK] Forge 1.20.1-47.4.0 instalado correctamente.
+:FORGE_OK
+echo [OK] Forge 1.20.1-47.4.0 listo en "%MC_DIR%".
 
 :COPY_MODPACK
-:: ---------------------------------------------------------------------------
-:: 5. Respaldar mods anteriores (si existen y no son los de Biohazard)
-:: ---------------------------------------------------------------------------
-echo.
-if exist "%MC_DIR%\mods" (
-    set "MOD_COUNT=0"
-    for %%F in ("%MC_DIR%\mods\*.jar") do set /a MOD_COUNT+=1
-    if !MOD_COUNT! GTR 0 (
-        if !MOD_COUNT! LSS 400 (
-            set "BK_DIR=%MC_DIR%\mods_backup_anterior"
-            echo [INFO] Respaldando !MOD_COUNT! mods anteriores en "!BK_DIR!"...
-            if not exist "!BK_DIR!" mkdir "!BK_DIR!"
-            move /y "%MC_DIR%\mods\*" "!BK_DIR!\" >nul 2>&1
-        ) else (
-            echo [INFO] Se detectaron !MOD_COUNT! mods existentes en "%MC_DIR%\mods" (se actualizaran/completaran).
-            if exist "%MC_DIR%\mods\grising-1.0.0-forge-1.20.1.jar" del /q "%MC_DIR%\mods\grising-1.0.0-forge-1.20.1.jar" >nul 2>&1
-        )
-    )
-)
+set "BIO_SRC=%SRC_DIR%"
+set "BIO_MC=%MC_DIR%"
 
-:: ---------------------------------------------------------------------------
-:: 6. Copiar todas las carpetas del modpack a .minecraft
-:: ---------------------------------------------------------------------------
-echo.
-echo [INFO] Copiando mods, configs, scripts, armas (tacz), resourcepacks y shaders...
-for %%F in (mods config defaultconfigs kubejs scripts tacz emotes quests_structures resourcepacks shaderpacks) do (
-    if exist "%SRC_DIR%\%%F" (
-        echo   - Copiando %%F...
-        robocopy "%SRC_DIR%\%%F" "%MC_DIR%\%%F" /E /NFL /NDL /NJH /NJS /NC /NS >nul
-    )
-)
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$ErrorActionPreference = 'Stop';" ^
+  "$src = $env:BIO_SRC;" ^
+  "$mc = $env:BIO_MC;" ^
+  "$modsDir = Join-Path $mc 'mods';" ^
+  "if (Test-Path -LiteralPath $modsDir) {" ^
+  "  $existing = @(Get-ChildItem -LiteralPath $modsDir -Filter '*.jar' -ErrorAction SilentlyContinue);" ^
+  "  if ($existing.Count -gt 0 -and $existing.Count -lt 400) {" ^
+  "    $bk = Join-Path $mc 'mods_backup_anterior';" ^
+  "    Write-Host ('[INFO] Respaldando ' + $existing.Count + ' mods anteriores en ' + $bk + '...');" ^
+  "    if (-not (Test-Path -LiteralPath $bk)) { New-Item -ItemType Directory -Force -Path $bk | Out-Null };" ^
+  "    Get-ChildItem -LiteralPath $modsDir | Move-Item -Destination $bk -Force;" ^
+  "  } elseif ($existing.Count -ge 400) {" ^
+  "    Write-Host ('[INFO] Se detectaron ' + $existing.Count + ' mods existentes en ' + $modsDir + ' (se actualizaran/completaran).');" ^
+  "    $oldGrising = Join-Path $modsDir 'grising-1.0.0-forge-1.20.1.jar';" ^
+  "    if (Test-Path -LiteralPath $oldGrising) { Remove-Item -LiteralPath $oldGrising -Force };" ^
+  "  }" ^
+  "}" ^
+  "Write-Host ''; Write-Host '[INFO] Copiando mods, configs, scripts, armas (tacz), resourcepacks y shaders...';" ^
+  "$folders = @('mods','config','defaultconfigs','kubejs','scripts','tacz','emotes','quests_structures','resourcepacks','shaderpacks');" ^
+  "foreach ($f in $folders) {" ^
+  "  $s = Join-Path $src $f;" ^
+  "  $d = Join-Path $mc $f;" ^
+  "  if (Test-Path -LiteralPath $s) {" ^
+  "    Write-Host ('  - Copiando ' + $f + '...');" ^
+  "    if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null };" ^
+  "    & robocopy $s $d /E /NFL /NDL /NJH /NJS /NC /NS | Out-Null;" ^
+  "    if ($LASTEXITCODE -ge 8) { Copy-Item -LiteralPath (Join-Path $s '*') -Destination $d -Recurse -Force }" ^
+  "  }" ^
+  "}" ^
+  "$opt = Join-Path $mc 'options.txt';" ^
+  "$packs = @('vanilla','mod_resources','file/TZP_1.20.1_2.7.zip','file/TZP Mutant 1.20.1-1.3.zip','file/FreshAnimations_v1.9.2.zip','file/-1.21.2 Fresh Moves v3.1 (With Animated Eyes).zip','file/BiohazardCustoms.zip');" ^
+  "$json = '[' + (($packs | ForEach-Object { '\"' + $_ + '\"' }) -join ',') + ']';" ^
+  "if (Test-Path -LiteralPath $opt) {" ^
+  "  $lines = Get-Content -LiteralPath $opt -Encoding UTF8;" ^
+  "  $found = $false;" ^
+  "  $lines = @($lines | ForEach-Object { if ($_ -match '^resourcePacks:') { $found = $true; 'resourcePacks:' + $json } else { $_ } });" ^
+  "  if (-not $found) { $lines += ('resourcePacks:' + $json) };" ^
+  "  [System.IO.File]::WriteAllLines($opt, $lines, (New-Object System.Text.UTF8Encoding $false));" ^
+  "} else {" ^
+  "  [System.IO.File]::WriteAllLines($opt, @('resourcePacks:' + $json, 'incompatibleResourcePacks:[]'), (New-Object System.Text.UTF8Encoding $false));" ^
+  "}"
 
-:: ---------------------------------------------------------------------------
-:: 7. Verificacion final de archivos
-:: ---------------------------------------------------------------------------
 set "FINAL_MODS=0"
 for %%F in ("%MC_DIR%\mods\*.jar") do set /a FINAL_MODS+=1
 
@@ -185,7 +149,7 @@ if exist "%FORGE_JSON%" (
 ) else (
     echo   Forge 1.20.1-47.4.0: [FALTA]
 )
-echo   Mods (.jar)       : !FINAL_MODS! archivos instalados
+echo   Mods (.jar)       : %FINAL_MODS% archivos instalados
 echo ============================================================================
 echo.
 echo COMO ENTRAR A JUGAR:
@@ -196,5 +160,5 @@ echo   3. En "More Options -> Maximum Memory (RAM)" pon 8GB (o 6GB minimo).
 echo   4. Inicia el juego -> Multijugador -> Agregar servidor:
 echo         IP: 209.145.55.183
 echo.
-pause
+if not defined BIOHAZARD_NO_PAUSE pause
 exit /b 0

@@ -17,5 +17,5 @@ Puedes descargar el paquete completo de cualquiera de estas dos formas:
 
 ## Contenido principal añadido al pack base
 - **Kit de inicio (`starter_kit.js`):** Pistola **P320** + **14 cargadores** (`168` balas `.45 ACP`) + **1 mochila** (*Backpacked*) + **3 panes** + pico de madera + espada de piedra.
-- **Balas en cofres (`ammo_loot.js`):** `38%` en cofres normales / `60%` en búnkeres y zonas profundas (con *Lootr* por jugador).
+- **Balas en cofres (`ammo_loot.js`):** `65%` en cofres normales / `85%` en búnkeres y zonas profundas (con *Lootr* por jugador) + **40%** de probabilidad de que los zombies suelten balas al morir.
 - **Mods adicionales:** *The Knocker*, *True Darkness*, *BloodBath: World Calamity*, *When Dungeons Arise*, *Explorify*, *Mowzie's Mobs*, *L_Ender's Cataclysm*, *Deeper and Darker* y *Blue Skies*.

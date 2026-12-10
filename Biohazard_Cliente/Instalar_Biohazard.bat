@@ -107,7 +107,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "    Get-ChildItem -LiteralPath $modsDir | Move-Item -Destination $bk -Force;" ^
   "  } elseif ($existing.Count -ge 400) {" ^
   "    Write-Host ('[INFO] Se detectaron ' + $existing.Count + ' mods existentes en ' + $modsDir + ' (se actualizaran/completaran).');" ^
-  "    $oldGrising = Join-Path $modsDir 'grising-1.0.0-forge-1.20.1.jar';" ^
+  "    $oldGrising = Join-Path $modsDir 'grising-1.0.0-forge-1.20.1.jar'; $oldXmFp = Join-Path $modsDir 'Xaeros_Minimap_FP24.2.0_Forge_1.20.jar'; if (Test-Path -LiteralPath $oldXmFp) { Remove-Item -LiteralPath $oldXmFp -Force };" ^
   "    if (Test-Path -LiteralPath $oldGrising) { Remove-Item -LiteralPath $oldGrising -Force };" ^
   "  }" ^
   "}" ^
@@ -160,5 +160,5 @@ echo   3. En "More Options -> Maximum Memory (RAM)" pon 8GB (o 6GB minimo).
 echo   4. Inicia el juego -> Multijugador -> Agregar servidor:
 echo         IP: 209.145.55.183
 echo.
-if not defined BIOHAZARD_NO_PAUSE pause
+if not def  ined BIOHAZARD_NO_PAUSE pause
 exit /b 0

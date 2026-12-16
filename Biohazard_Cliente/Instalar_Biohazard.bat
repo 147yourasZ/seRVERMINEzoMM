@@ -107,7 +107,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "    Get-ChildItem -LiteralPath $modsDir | Move-Item -Destination $bk -Force;" ^
   "  } elseif ($existing.Count -ge 400) {" ^
   "    Write-Host ('[INFO] Se detectaron ' + $existing.Count + ' mods existentes en ' + $modsDir + ' (se actualizaran/completaran).');" ^
-  "    $oldGrising = Join-Path $modsDir 'grising-1.0.0-forge-1.20.1.jar'; $oldXmFp = Join-Path $modsDir 'Xaeros_Minimap_FP24.2.0_Forge_1.20.jar'; if (Test-Path -LiteralPath $oldXmFp) { Remove-Item -LiteralPath $oldXmFp -Force };" ^
+  "    $oldGrising = Join-Path $modsDir 'grising-1.0.0-forge-1.20.1.jar'; $oldXmFp = Join-Path $modsDir 'Xaeros_Minimap_FP24.2.0_Forge_1.20.jar'; if (Test-Path -LiteralPath $oldXmFp) { Remove-Item -LiteralPath $oldXmFp -Force }; $oldBb = Join-Path $modsDir 'bloodbath-1.20.1-0.23.0.jar'; if (Test-Path -LiteralPath $oldBb) { Remove-Item -LiteralPath $oldBb -Force };" ^
   "    if (Test-Path -LiteralPath $oldGrising) { Remove-Item -LiteralPath $oldGrising -Force };" ^
   "  }" ^
   "}" ^
